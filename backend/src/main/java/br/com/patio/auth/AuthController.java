@@ -27,18 +27,17 @@ public class AuthController {
 
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
-        return service.login(request);
+        return this.service.login(request);
     }
 
     @GetMapping("/me")
     public UserResponse me(Authentication authentication) {
-        return service.me(AuthenticatedUser.email(authentication));
+        return this.service.me(AuthenticatedUser.email(authentication));
     }
 
     @PostMapping("/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changePassword(@Valid @RequestBody ChangePasswordRequest request,
-                               Authentication authentication) {
-        service.changePassword(AuthenticatedUser.email(authentication), request);
+    public void changePassword(@Valid @RequestBody ChangePasswordRequest request, Authentication authentication) {
+        this.service.changePassword(AuthenticatedUser.email(authentication), request);
     }
 }

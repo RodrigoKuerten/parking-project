@@ -20,12 +20,12 @@ public class PricingConfigController {
 
     @GetMapping
     public PricingConfigResponse get() {
-        return service.getResponse();
+        return this.service.getResponse();
     }
 
     @PutMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public PricingConfigResponse update(@Valid @RequestBody PricingConfigRequest request) {
-        return service.update(request);
+        return this.service.update(request);
     }
 }

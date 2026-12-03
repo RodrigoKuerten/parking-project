@@ -25,6 +25,12 @@ public class PriceCalculator {
         long blocks = (minutes + block - 1) / block;
         long billedMinutes = blocks * block;
 
+        BigDecimal total = getTotal(config, billedMinutes);
+
+        return new PriceCalculation(total.setScale(2, RoundingMode.HALF_UP), minutes, billedMinutes);
+    }
+
+    private BigDecimal getTotal(PricingConfig config, long billedMinutes) {
         long days = billedMinutes / MINUTES_PER_DAY;
         long remaining = billedMinutes % MINUTES_PER_DAY;
         BigDecimal total = config.getDailyRate().multiply(BigDecimal.valueOf(days));
@@ -37,8 +43,7 @@ public class PriceCalculator {
             segment = segment.min(config.getDailyRate());
             total = total.add(segment);
         }
-
-        return new PriceCalculation(total.setScale(2, RoundingMode.HALF_UP), minutes, billedMinutes);
+        return total;
     }
 
     private long extraHours(long minutes) {

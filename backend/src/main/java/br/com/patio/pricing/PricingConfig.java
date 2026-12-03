@@ -40,8 +40,7 @@ public class PricingConfig {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    public void update(BigDecimal firstHourRate, BigDecimal additionalHourRate, BigDecimal dailyRate,
-                       int graceMinutes, int roundingMinutes, LocalDateTime updatedAt) {
+    public void update(BigDecimal firstHourRate, BigDecimal additionalHourRate, BigDecimal dailyRate, int graceMinutes, int roundingMinutes, LocalDateTime updatedAt) {
         this.firstHourRate = firstHourRate;
         this.additionalHourRate = additionalHourRate;
         this.dailyRate = dailyRate;

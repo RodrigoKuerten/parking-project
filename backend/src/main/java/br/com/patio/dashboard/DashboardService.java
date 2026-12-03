@@ -21,10 +21,7 @@ public class DashboardService {
     private final ParkingSessionMapper mapper;
     private final Clock clock;
 
-    public DashboardService(ParkingSpotRepository spotRepository,
-                            ParkingSessionRepository sessionRepository,
-                            ParkingSessionMapper mapper,
-                            Clock clock) {
+    public DashboardService(ParkingSpotRepository spotRepository, ParkingSessionRepository sessionRepository, ParkingSessionMapper mapper, Clock clock) {
         this.spotRepository = spotRepository;
         this.sessionRepository = sessionRepository;
         this.mapper = mapper;

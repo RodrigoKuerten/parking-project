@@ -25,11 +25,7 @@ public class AuthService {
     private final Clock clock;
     private final String dummyHash;
 
-    public AuthService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder,
-                       JwtTokenService tokenService,
-                       LoginAttemptService loginAttempts,
-                       Clock clock) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenService tokenService, LoginAttemptService loginAttempts, Clock clock) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
@@ -57,12 +53,7 @@ public class AuthService {
         loginAttempts.recordSuccess(email);
         user.recordLogin(LocalDateTime.now(clock));
         JwtTokenService.IssuedToken issuedToken = tokenService.issue(user);
-        return new LoginResponse(
-                issuedToken.value(),
-                "Bearer",
-                issuedToken.expiresAt(),
-                UserResponse.from(user)
-        );
+        return new LoginResponse(issuedToken.value(), "Bearer", issuedToken.expiresAt(), UserResponse.from(user));
     }
 
     @Transactional(readOnly = true)

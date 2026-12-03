@@ -1,5 +1,6 @@
 package br.com.patio.user.dto;
 
+import br.com.patio.user.AppUser;
 import br.com.patio.user.UserRole;
 import java.time.LocalDateTime;
 
@@ -12,7 +13,7 @@ public record UserResponse(
         LocalDateTime createdAt,
         LocalDateTime lastLoginAt
 ) {
-    public static UserResponse from(br.com.patio.user.AppUser user) {
+    public static UserResponse from(AppUser user) {
         return new UserResponse(
                 user.getId(),
                 user.getName(),
