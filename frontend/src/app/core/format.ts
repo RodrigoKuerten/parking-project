@@ -33,13 +33,8 @@ export function formatTime(value: string): string {
 }
 
 export function formatShortDateTime(value: string): string {
-  return new Intl.DateTimeFormat(intlLocale(), {
-    month: 'short',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  }).format(new Date(value));
+  const date = new Intl.DateTimeFormat(intlLocale(), { month: 'short', day: '2-digit' }).format(new Date(value));
+  return `${date} ${formatTime(value)}`;
 }
 
 export function formatDate(value: string): string {

@@ -31,22 +31,22 @@ public class ParkingSessionController {
     @PostMapping("/check-in")
     @ResponseStatus(HttpStatus.CREATED)
     public OpenSessionResponse checkIn(@Valid @RequestBody CheckInRequest request) {
-        return service.checkIn(request);
+        return this.service.checkIn(request);
     }
 
     @GetMapping("/open")
     public List<OpenSessionResponse> listOpen() {
-        return service.listOpen();
+        return this.service.listOpen();
     }
 
     @GetMapping("/checkout-preview")
     public CheckOutPreviewResponse previewCheckOut(@RequestParam String licensePlate) {
-        return service.previewCheckOut(licensePlate);
+        return this.service.previewCheckOut(licensePlate);
     }
 
     @PostMapping("/check-out")
     public CheckOutPreviewResponse checkOut(@Valid @RequestBody CheckOutRequest request) {
-        return service.checkOut(request);
+        return this.service.checkOut(request);
     }
 
     @GetMapping("/history")
@@ -54,6 +54,6 @@ public class ParkingSessionController {
             @RequestParam(required = false) String licensePlate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-        return service.history(licensePlate, from, to);
+        return this.service.history(licensePlate, from, to);
     }
 }

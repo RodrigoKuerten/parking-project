@@ -1,5 +1,6 @@
 package br.com.patio.session;
 
+import br.com.patio.session.dto.AmountPeriod;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -48,6 +49,18 @@ public interface ParkingSessionRepository extends JpaRepository<ParkingSession, 
                                      @Param("licensePlate") String licensePlate,
                                      @Param("from") LocalDateTime from,
                                      @Param("to") LocalDateTime to);
+
+    @Query("""
+            select s.amount, s.entryAt, s.exitAt from ParkingSession s
+            join s.vehicle v
+            where s.exitAt >= :from 
+                and s.exitAt < :to
+                and (:licensePlate is null or v.licensePlate like concat('%', :licensePlate, '%'))            
+            order by s.exitAt
+            """)
+    List<AmountPeriod> findAmountPeriods(@Param("from") LocalDateTime from,
+                                         @Param("to") LocalDateTime to,
+                                         @Param("licensePlate") String licensePlate);
 
     @Query("""
             select sum(s.amount) from ParkingSession s
