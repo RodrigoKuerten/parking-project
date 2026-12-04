@@ -4,11 +4,7 @@ import br.com.patio.pricing.PriceCalculation;
 import br.com.patio.pricing.PriceCalculator;
 import br.com.patio.pricing.PricingConfig;
 import br.com.patio.pricing.PricingConfigService;
-import br.com.patio.session.dto.CheckInRequest;
-import br.com.patio.session.dto.CheckOutPreviewResponse;
-import br.com.patio.session.dto.CheckOutRequest;
-import br.com.patio.session.dto.MovementResponse;
-import br.com.patio.session.dto.OpenSessionResponse;
+import br.com.patio.session.dto.*;
 import br.com.patio.shared.BusinessRuleException;
 import br.com.patio.shared.LicensePlate;
 import br.com.patio.shared.ResourceNotFoundException;
@@ -145,5 +141,9 @@ public class ParkingSessionService {
     private ParkingSession findOpenSession(String licensePlate) {
         return sessionRepository.findByLicensePlateAndStatus(licensePlate, SessionStatus.OPEN)
                 .orElseThrow(() -> new BusinessRuleException("This vehicle is not parked."));
+    }
+
+    public List<AmountPeriod> countSpotsInDay(LocalDateTime from, LocalDateTime to, String licensePlate) {
+        return this.sessionRepository.findAmountPeriods(from, to, licensePlate);
     }
 }
