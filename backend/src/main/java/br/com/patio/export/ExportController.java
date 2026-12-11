@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/export")
+@RequestMapping("/api/reports")
 public class ExportController {
 
     private ExportService exportService;
@@ -21,7 +21,7 @@ public class ExportController {
         this.exportService = exportService;
     }
 
-    @GetMapping("/teste")
+    @GetMapping("/daily")
     public List<ExportResponse> export(@RequestParam(required = false) String licensePlate,
                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
