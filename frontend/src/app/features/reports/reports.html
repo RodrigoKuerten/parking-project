@@ -1,0 +1,204 @@
+<div class="page-enter">
+  <app-page-header [title]="t('nav.reports')" [description]="t('reports.desc')">
+    <button
+      type="button"
+      class="btn btn-secondary btn-sm"
+      [disabled]="!canExport()"
+      (click)="exportCsv()"
+    >
+      {{ t('reports.export') }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-secondary btn-sm"
+      [disabled]="loading()"
+      (click)="refresh()"
+    >
+      <ng-icon
+        name="lucideRefreshCw"
+        size="14"
+        aria-hidden="true"
+        [class.animate-spin]="loading()"
+      />
+      {{ t('common.refresh') }}
+    </button>
+  </app-page-header>
+
+  <form (ngSubmit)="submit()" [attr.aria-label]="t('reports.filterAria')">
+    <div class="grid gap-3 sm:grid-cols-2 sm:items-end xl:grid-cols-[11rem_11rem_12rem_auto]">
+      <div>
+        <label class="field-label" for="r-from">{{ t('reports.from') }}</label>
+        <input
+          id="r-from"
+          name="from"
+          type="date"
+          class="field data"
+          required
+          [(ngModel)]="from"
+          [attr.aria-invalid]="invalid()?.from ? 'true' : null"
+          [attr.aria-describedby]="invalid()?.from ? 'r-hint r-error' : 'r-hint'"
+        />
+      </div>
+      <div>
+        <label class="field-label" for="r-to">{{ t('reports.to') }}</label>
+        <input
+          id="r-to"
+          name="to"
+          type="date"
+          class="field data"
+          required
+          [(ngModel)]="to"
+          [attr.aria-invalid]="invalid()?.to ? 'true' : null"
+          [attr.aria-describedby]="invalid()?.to ? 'r-hint r-error' : 'r-hint'"
+        />
+      </div>
+      <div>
+        <label class="field-label" for="r-plate">{{ t('reports.plate') }}</label>
+        <input
+          id="r-plate"
+          name="plate"
+          class="field data uppercase placeholder:normal-case"
+          autocomplete="off"
+          maxlength="8"
+          [placeholder]="t('reports.platePlaceholder')"
+          [(ngModel)]="plate"
+        />
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-primary flex-1 sm:flex-none" [disabled]="loading()">
+          {{ t('reports.apply') }}
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="reset()">
+          {{ t('reports.reset') }}
+        </button>
+      </div>
+    </div>
+    <p id="r-hint" class="field-hint">{{ t('reports.rangeHint') }}</p>
+  </form>
+
+  @if (invalid(); as problem) {
+    <p id="r-error" class="alert-error mt-3" role="alert">{{ t(problem.key) }}</p>
+  }
+
+  @if (error()) {
+    <div class="panel mt-4">
+      <app-empty-state
+        icon="lucideCircleAlert"
+        tone="error"
+        [title]="t('reports.errorTitle')"
+        [description]="error()!"
+      >
+        <button type="button" class="btn btn-secondary btn-sm" (click)="refresh()">
+          {{ t('common.tryAgain') }}
+        </button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="mt-4">
+      <app-metric-strip [metrics]="metrics()" [loading]="pending()" />
+    </div>
+
+    @if (pending()) {
+      <div class="mt-4 space-y-4" role="status" [attr.aria-label]="t('reports.loading')">
+        <div class="panel p-6">
+          <div class="skeleton h-44"></div>
+        </div>
+        <div class="panel space-y-2 p-6">
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <div class="skeleton h-10"></div>
+          }
+        </div>
+      </div>
+    } @else if (totals().checkouts === 0) {
+      <div class="panel mt-4">
+        <app-empty-state [title]="t('reports.emptyTitle')" [description]="t('reports.emptyHint')" />
+      </div>
+    } @else {
+      <section class="panel mt-4 min-w-0" aria-labelledby="r-chart-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="r-chart-title" class="panel-title">{{ t('reports.chartTitle') }}</h2>
+            <p class="panel-description">{{ t('reports.chartDesc') }}</p>
+          </div>
+        </div>
+        <figure class="min-w-0 px-6 pb-6">
+          <div
+            class="flex h-44 items-end gap-0.5 overflow-x-auto border-b border-border"
+            role="img"
+            [attr.aria-label]="chartSummary()"
+          >
+            @for (bar of bars(); track bar.date) {
+              <div
+                class="flex h-full min-w-1.5 flex-1 items-end"
+                aria-hidden="true"
+                [title]="bar.label"
+                [attr.aria-label]="bar.label"
+              >
+                <div
+                  class="w-full rounded-t-sm bg-primary transition-[height] duration-300"
+                  [style.height.%]="bar.height"
+                ></div>
+              </div>
+            }
+          </div>
+          <figcaption class="mt-2 flex flex-wrap justify-between gap-x-3 text-[13px] text-muted">
+            <span class="data">{{ fmt.formatDay(rows()[0].date) }}</span>
+            <span>{{ t('reports.days', { count: rows().length }) }}</span>
+            <span class="data">{{ fmt.formatDay(rows()[rows().length - 1].date) }}</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="panel mt-4 min-w-0" aria-labelledby="r-table-title">
+        <div class="panel-header">
+          <h2 id="r-table-title" class="panel-title">{{ t('reports.tableTitle') }}</h2>
+        </div>
+        <div class="px-6 pb-6">
+          <div class="table-frame">
+            <table class="table">
+              <caption class="sr-only">
+                {{
+                  t('reports.caption')
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('table.date') }}</th>
+                  <th scope="col" class="text-right!">{{ t('metric.checkoutsPeriod') }}</th>
+                  <th scope="col" class="text-right!">{{ t('metric.avgStayPeriod') }}</th>
+                  <th scope="col" class="text-right!">{{ t('metric.revenue') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows(); track row.date) {
+                  <tr>
+                    <td class="data">{{ fmt.formatDay(row.date) }}</td>
+                    <td class="data text-right">{{ row.spotsPerDay }}</td>
+                    <td class="data text-right">
+                      {{ row.spotsPerDay ? fmt.formatDuration(row.averageMinutes) : '—' }}
+                    </td>
+                    <td class="data text-right font-medium">
+                      {{ fmt.formatCurrency(row.amount) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot class="border-t border-border bg-subtle font-medium whitespace-nowrap">
+                <tr>
+                  <th scope="row" class="h-12 px-3 text-left font-medium">
+                    {{ t('reports.total') }}
+                  </th>
+                  <td class="data px-3 text-right">{{ totals().checkouts }}</td>
+                  <td class="data px-3 text-right">
+                    {{ fmt.formatDuration(totals().avgMinutes ?? 0) }}
+                  </td>
+                  <td class="data px-3 text-right">{{ fmt.formatCurrency(totals().revenue) }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+    }
+  }
+</div>

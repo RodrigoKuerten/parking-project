@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideBarChart3,
   lucideCar,
   lucideHistory,
   lucideKeyRound,
@@ -47,6 +48,7 @@ const NAV: { section: TranslationKey; items: NavItem[] }[] = [
     section: 'nav.records',
     items: [
       { path: '/history', label: 'nav.history', icon: 'lucideHistory' },
+      { path: '/reports', label: 'nav.reports', icon: 'lucideBarChart3' },
       { path: '/pricing', label: 'nav.pricing', icon: 'lucideTag' },
       { path: '/users', label: 'nav.users', icon: 'lucideUsers', roles: ['ADMIN'] }
     ]
@@ -61,6 +63,7 @@ const ALL_ITEMS = [...NAV.flatMap(group => group.items), SETTINGS_ITEM];
   imports: [RouterOutlet, RouterLink, RouterLinkActive, NgIcon, ChangePasswordDialog],
   providers: [
     provideIcons({
+      lucideBarChart3,
       lucideCar,
       lucideHistory,
       lucideKeyRound,
