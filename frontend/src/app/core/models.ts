@@ -35,6 +35,13 @@ export interface Dashboard {
   recentMovements: Movement[];
 }
 
+export interface DailyReport {
+  date: string;
+  amount: number;
+  spotsPerDay: number;
+  averageMinutes: number;
+}
+
 export interface OpenSession {
   id: number;
   licensePlate: string;

@@ -5,6 +5,7 @@ import {
   CheckInPayload,
   CheckOutPreview,
   CreateUserPayload,
+  DailyReport,
   Dashboard,
   Movement,
   OpenSession,
@@ -61,6 +62,15 @@ export class ApiService {
       params = params.set('to', filters.to);
     }
     return this.http.get<Movement[]>(`${this.baseUrl}/sessions/history`, { params });
+  }
+
+  /** `from` is inclusive and `to` exclusive, both ISO local date-times (max. 90 days). */
+  getDailyReport(filters: { licensePlate?: string; from: string; to: string }): Observable<DailyReport[]> {
+    let params = new HttpParams().set('from', filters.from).set('to', filters.to);
+    if (filters.licensePlate?.trim()) {
+      params = params.set('licensePlate', filters.licensePlate.trim());
+    }
+    return this.http.get<DailyReport[]>(`${this.baseUrl}/reports/daily`, { params });
   }
 
   getPricing(): Observable<PricingConfig> {
